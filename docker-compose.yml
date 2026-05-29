@@ -1,0 +1,13 @@
+services:
+  kakemiru:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash}
+    volumes:
+      - kakemiru-data:/app/data
+
+volumes:
+  kakemiru-data:
