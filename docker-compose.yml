@@ -8,6 +8,8 @@ services:
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash}
     volumes:
       - kakemiru-data:/app/data
+      - ./frontend:/app/frontend:ro
+      - ./backend:/app/backend:ro
 
 volumes:
   kakemiru-data:

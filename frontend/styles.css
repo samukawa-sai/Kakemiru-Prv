@@ -166,6 +166,15 @@ h2 {
   font-weight: 900;
 }
 
+.home-total-chart .area {
+  fill: rgba(31, 111, 215, .18);
+}
+
+.home-total-chart .line {
+  stroke: var(--green-mid);
+  stroke-width: 2;
+}
+
 .hero {
   position: relative;
   min-height: 208px;
@@ -533,6 +542,13 @@ input, textarea, select {
   padding: 12px 14px;
   font-size: 16px;
   box-shadow: var(--shadow);
+}
+
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  text-align: left;
 }
 
 textarea {

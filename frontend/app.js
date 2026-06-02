@@ -1,6 +1,7 @@
 const API = "";
 const categories = ["家賃", "食費", "外食", "コンビニ", "日用品", "交通費", "教育", "サブスク", "交際費", "その他"];
 const state = {
+  homeSummary: null,
   view: "home",
   month: new Date().toISOString().slice(0, 7),
   category: "すべて",
@@ -49,6 +50,9 @@ function toast(message) {
 }
 
 async function refresh() {
+  if (state.view === "home") {
+    state.homeSummary = await request(`/api/analytics?month=${state.month}`);
+  }
   if (state.view === "expenses") {
     const params = new URLSearchParams({ month: state.month });
     if (state.query) params.set("q", state.query);
@@ -87,12 +91,47 @@ function moveMonth(delta) {
 }
 
 function renderHome() {
+  const summary = state.homeSummary;
+  const totalExpense = summary?.total_expense || 0;
+  const updatedAt = new Date();
+  const updatedLabel = `${String(updatedAt.getMonth() + 1).padStart(2, "0")}/${String(updatedAt.getDate()).padStart(2, "0")} ${String(updatedAt.getHours()).padStart(2, "0")}:${String(updatedAt.getMinutes()).padStart(2, "0")}`;
+
   return `
-    <section class="hero">
-      <h1 class="hero-title">家計を入力して、匿名カードで振り返る。</h1>
-      <p>支出、固定費、AI診断をまとめて確認できます。</p>
-      <button class="primary" data-view-link="post" type="button">${icons.plus}支出を入力</button>
+    <section class="home-total-card">
+      <div class="home-total-head">
+        <h1>支出合計</h1>
+        <span>更新日時 ${updatedLabel}</span>
+      </div>
+
+      <div class="home-total-main">
+        <strong>${Number(totalExpense).toLocaleString("ja-JP")}</strong>
+        <span>円</span>
+      </div>
+
+      <div class="home-total-sub">
+        <strong>${yen(summary?.normal_expense || 0)}</strong>
+        <span>通常支出</span>
+      </div>
+
+      <div class="home-total-chart" aria-hidden="true">
+        <svg viewBox="0 0 320 150" preserveAspectRatio="none">
+          <line x1="0" y1="20" x2="320" y2="20" />
+          <line x1="0" y1="55" x2="320" y2="55" />
+          <line x1="0" y1="90" x2="320" y2="90" />
+          <line x1="0" y1="125" x2="320" y2="125" />
+          <path class="area" d="M0 125 L70 124 L140 123 L210 122 L260 80 L320 66 L320 150 L0 150 Z" />
+          <path class="line" d="M0 125 L70 124 L140 123 L210 122 L260 80 L320 66" />
+        </svg>
+      </div>
+
+      <div class="home-range-tabs">
+        <button class="home-range-tab active" type="button">3ヶ月</button>
+        <button class="home-range-tab" type="button">6ヶ月</button>
+        <button class="home-range-tab" type="button">1年</button>
+        <button class="home-range-tab" type="button">全期間</button>
+      </div>
     </section>
+
     <section class="grid-menu">
       ${[
         ["支出一覧", icons.receipt, "expenses"],
@@ -112,7 +151,6 @@ function renderHome() {
         )
         .join("")}
     </section>
-    <p class="muted" style="text-align:center;margin-top:44px;font-weight:900;">ログアウト</p>
   `;
 }
 
